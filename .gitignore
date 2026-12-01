@@ -49,3 +49,10 @@ Thumbs.db
 .coord/micro/state/snapshots/
 .coord/micro/scratchpad-archive/
 .repo/.cache/
+
+# Agent and governance files stay local, never in this repo
+.coord/
+.repo/
+.ello/
+AGENTS.md
+REPO.yaml
