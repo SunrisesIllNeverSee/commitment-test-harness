@@ -9,6 +9,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'environment-record/**'
+      - 'data/**'
       - '.github/workflows/harness-regression.yml'
   push:
     branches: [main]
@@ -34,7 +35,9 @@ jobs:
           python-version: '3.12'
       - name: Install the locked environment
         run: |
-          python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+          # The GPU libraries in the lock are only used on machines with a GPU.
+          grep -vE '^(nvidia-|cuda-|triton)' requirements.txt > "$RUNNER_TEMP/cpu.txt"
+          python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r "$RUNNER_TEMP/cpu.txt"
           python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
       - name: Harness tests
         working-directory: .

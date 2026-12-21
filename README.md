@@ -80,10 +80,10 @@ To enable independent replication and falsification:
 - **Limitations**: Small sample size; no adversarial or edge-case signals (poetry, metaphor, self-contradiction)
 
 ### Toolchain & Versions
-- **spaCy**: 3.7.x (`en_core_web_sm` model for dependency parsing)
-- **Transformers**: 4.x (HuggingFace pipelines for summarization)
+- **spaCy**: 3.8.x (`en_core_web_sm` model for dependency parsing)
+- **Transformers**: 5.x, called directly from `src/seq2seq.py` (outputs match the original 4.x pipelines, see `environment-record/`)
 - **Summarizer**: `facebook/bart-large-cnn` or `sshleifer/distilbart-cnn-12-6` (smaller, faster)
-- **Python**: 3.10+ (tested on macOS; Linux/Windows may differ)
+- **Python**: 3.12+ (tested on macOS and Linux)
 - **Determinism**: Fixed random seeds in `test_harness.py` (line 23: `random.seed(42)`); note that transformer models may still show minor variability across runs due to GPU/CPU differences
 
 ### Collapse Detection (σ_c)

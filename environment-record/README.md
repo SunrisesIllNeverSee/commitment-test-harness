@@ -33,5 +33,6 @@ python environment-record/record_outputs.py . data/canonical_corpus.json new.jso
 python environment-record/compare_outputs.py environment-record/baseline.json new.json
 ```
 
-To rebuild the original environment, use Python 3.10, install `original/environment.freeze`, and check out `2584855bc7d86a30d4620047ef0fd106aeaf774a`. It has known
-vulnerabilities, so use it only to check these results. CI runs the comparison on every dependency or harness change (`harness-regression`).
+To rebuild the original environment, use Python 3.10, install `original/environment.freeze` and the same spaCy model, and check out
+`2584855bc7d86a30d4620047ef0fd106aeaf774a` in a separate folder (`git worktree add ../original 2584855bc7d86a30d4620047ef0fd106aeaf774a`). Then run this folder's `record_outputs.py` with that copy's
+harness folder as its first argument. That environment has known vulnerabilities, so use it only to check these results. CI runs the comparison on every dependency or harness change (`harness-regression`).
