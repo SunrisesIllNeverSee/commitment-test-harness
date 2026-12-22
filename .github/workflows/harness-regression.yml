@@ -1,0 +1,48 @@
+name: Harness regression
+
+on:
+  pull_request:
+    paths: &watched
+      - '**/requirements*.txt'
+      - '**/requirements*.in'
+      - '**/pyproject.toml'
+      - 'src/**'
+      - 'tests/**'
+      - 'environment-record/**'
+      - 'data/**'
+      - '.github/workflows/harness-regression.yml'
+  push:
+    branches: [main]
+    paths: *watched
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  harness-regression:
+    name: harness-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the locked environment
+        run: |
+          # The GPU libraries in the lock are only used on machines with a GPU.
+          grep -vE '^(nvidia-|cuda-|triton)' requirements.txt > "$RUNNER_TEMP/cpu.txt"
+          python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu -r "$RUNNER_TEMP/cpu.txt"
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: Harness tests
+        working-directory: .
+        run: python -m pytest tests -q
+      - name: Outputs are identical to the original environment
+        run: |
+          python environment-record/record_outputs.py . data/canonical_corpus.json "$RUNNER_TEMP/new.json" > "$RUNNER_TEMP/record.log" 2>&1 || { tail -40 "$RUNNER_TEMP/record.log"; exit 1; }
+          python environment-record/compare_outputs.py environment-record/baseline.json "$RUNNER_TEMP/new.json"
